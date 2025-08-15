@@ -1,0 +1,42 @@
+#!/bin/bash
+
+# Atualiza os repositórios
+echo "Atualizando repositórios..."
+sudo apt update
+
+# Instala Apache, PHP e módulos necessários
+echo "Instalando Apache, PHP e módulos..."
+sudo apt install -y apache2 php libapache2-mod-php php-mysql php-gd php-curl php-xml php-mbstring
+
+# Instala MariaDB
+echo "Instalando MariaDB..."
+sudo apt install -y mariadb-server
+
+# Configura MariaDB
+echo "Configurando MariaDB..."
+sudo mysql -e "CREATE DATABASE dvwa;"
+sudo mysql -e "CREATE USER 'dvwauser'@'localhost' IDENTIFIED BY 'dvwapassword';"
+sudo mysql -e "GRANT ALL PRIVILEGES ON dvwa.* TO 'dvwauser'@'localhost';"
+sudo mysql -e "FLUSH PRIVILEGES;"
+
+# Baixa DVWA
+echo "Baixando DVWA..."
+cd /var/www/html
+sudo git clone https://github.com/digininja/DVWA.git dvwa
+
+# Configura DVWA
+echo "Configurando DVWA..."
+sudo cp /var/www/html/dvwa/config/config.inc.php.dist /var/www/html/dvwa/config/config.inc.php
+sudo sed -i "s/'user' => 'root'/'user' => 'dvwauser'/g" /var/www/html/dvwa/config/config.inc.php
+sudo sed -i "s/'password' => ''/'password' => 'dvwapassword'/g" /var/www/html/dvwa/config/config.inc.php
+
+# Ajusta permissões
+echo "Ajustando permissões..."
+sudo chown -R www-data:www-data /var/www/html/dvwa
+sudo chmod -R 755 /var/www/html/dvwa
+
+# Reinicia Apache
+echo "Reiniciando Apache..."
+sudo systemctl restart apache2
+
+echo "Instalação concluída! Acesse http://localhost/dvwa para iniciar."
